@@ -1,0 +1,23 @@
+# PyTorch and torchvision are installed separately from the cu128 wheel index.
+# OpenCV, NumPy, ROS and cv_bridge are provided by Conda.
+munch==4.0.0
+trimesh==4.6.8
+plyfile==1.1.2
+evo==1.30.0
+open3d==0.19.0
+torchmetrics==1.7.4
+imgviz==1.7.6
+PyOpenGL==3.1.9
+glfw==2.9.0
+PyGLM==2.8.2
+wandb==0.19.11
+lpips==0.1.4
+rich==14.0.0
+matplotlib==3.10.3
+einops==0.8.1
+timm==0.9.16
+huggingface-hub==0.31.4
+safetensors==0.5.3
+scipy==1.15.3
+numpy==1.26.4
+Pillow==11.2.1

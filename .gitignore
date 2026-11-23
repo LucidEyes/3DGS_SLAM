@@ -1,0 +1,4 @@
+.envs/
+.deployment/
+__pycache__/
+*.py[cod]
