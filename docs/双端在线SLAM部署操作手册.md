@@ -67,6 +67,15 @@ df -h .
 
 ### 3.2 安装环境和依赖
 
+MonoGS 子模块使用项目 fork `https://github.com/Schrungry/MonoGS.git`，无窗口运行修改保存在 `codex/headless-slam-runtime` 分支，主仓库固定到相应提交。嵌套的 simple-knn 使用官方 `main`（`86710c2`），不需要本地补丁；Git 仍会按 MonoGS 记录的提交检出，保证部署版本一致。
+
+首次检出或拉取本分支后，先同步子模块地址和版本：
+
+```bash
+git submodule sync --recursive
+git submodule update --init --recursive
+```
+
 ```bash
 cd /nvme/cch/3DGS_SLAM
 bash deployment/install_server.sh

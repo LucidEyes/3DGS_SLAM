@@ -1,6 +1,6 @@
 [submodule "MonoGS"]
 	path = MonoGS
-	url = https://github.com/jagennath-hari/MonoGS
+	url = https://github.com/Schrungry/MonoGS.git
 [submodule "UniDepth"]
 	path = UniDepth
 	url = https://github.com/jagennath-hari/UniDepth
