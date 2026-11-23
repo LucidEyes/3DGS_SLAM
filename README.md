@@ -1,4 +1,9 @@
 # RGBD-3DGS-SLAM
+
+无 sudo、无显示器服务器与本地电脑协同部署，请参阅 [双端在线 SLAM 部署操作手册](docs/双端在线SLAM部署操作手册.md) 和 [服务器部署验收记录](docs/服务器部署验收记录.md)。
+
+自动等待空闲 Blackwell GPU 并保存整轮性能测试结果，请参阅 [GPU 空闲触发基准测试](docs/GPU空闲触发基准测试.md)。
+
 RGBD-3DGS-SLAM is a sophisticated SLAM system that employs 3D Gaussian Splatting (3DGS) from Guassian Splatting SLAM (MonoGS) for precise point cloud and visual odometry estimations. It leverages neural network Universal Monocular Metric Depth Estimation (UniDepthV2) to infer depth and camera intrinsics from RGB images, and can also utilize additional camera information and depth maps if available. The system outputs high-quality point clouds and visual odometry data, making RGBD-3DGS-SLAM a versatile tool for a wide range of applications in robotics and computer vision.
 
 <div align="center">
