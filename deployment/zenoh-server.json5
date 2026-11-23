@@ -1,0 +1,6 @@
+{
+  mode: "router",
+  listen: { endpoints: ["tcp/127.0.0.1:7447"] },
+  scouting: { multicast: { enabled: false } },
+  plugins: { ros2dds: { domain: 42, ros_localhost_only: false } },
+}
