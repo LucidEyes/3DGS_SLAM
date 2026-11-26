@@ -1,4 +1,11 @@
-"""Download a fixed UniDepth revision to the project, without loading a GPU."""
+"""将固定版本的 UniDepth 模型下载到项目中，不加载 GPU。
+
+运行命令（Bash）：
+    cd /nvme/cch/3DGS_SLAM
+    python3 deployment/download_model.py
+可选镜像：将上面的 python3 命令替换为：
+    HF_ENDPOINT=https://hf-mirror.com python3 deployment/download_model.py
+"""
 
 import hashlib
 import json
@@ -37,8 +44,8 @@ def main():
             temporary = target.with_suffix(target.suffix + ".part")
             for attempt in range(4):
                 try:
-                    # Avoid stale cached signed LFS URLs. Small config files can
-                    # be fetched directly from the Git raw endpoint.
+                    # 避免使用缓存中过期的 LFS 签名链接；较小的配置文件
+                    # 可直接从 Git 原始文件接口获取。
                     route = "resolve" if expected else "raw"
                     url = f"{endpoint}/{REPOSITORY}/{route}/{REVISION}/{name}"
                     if expected:

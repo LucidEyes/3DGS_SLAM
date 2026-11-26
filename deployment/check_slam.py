@@ -1,4 +1,13 @@
-"""Run and validate a finite headless RGB-D SLAM session on this server."""
+"""在本服务器上运行并验证固定帧数的无界面 RGB-D SLAM 会话。
+
+运行命令（Bash，将 GPU-实际UUID 替换为已分配的 GPU UUID）：
+    cd /nvme/cch/3DGS_SLAM
+    source deployment/activate.sh
+    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/check_slam.py
+纯 RGB 测试或 Ctrl+C 保存退出测试（分别运行）：
+    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/check_slam.py --rgb
+    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/check_slam.py --interrupt
+"""
 
 import os
 import argparse

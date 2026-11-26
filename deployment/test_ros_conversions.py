@@ -1,4 +1,10 @@
-"""Check depth units, invalid samples, map axes and PointCloud2 wire format."""
+"""检查深度单位、无效采样值、地图坐标轴和 PointCloud2 消息的字节格式。
+
+运行命令（Bash）：
+    cd /nvme/cch/3DGS_SLAM
+    source deployment/activate.sh
+    python deployment/test_ros_conversions.py
+"""
 
 from pathlib import Path
 import struct

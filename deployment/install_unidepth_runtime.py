@@ -1,4 +1,9 @@
-"""Fetch the upstream V2 release matching the pinned public model weights."""
+"""获取与固定版本公开模型权重匹配的上游 V2 源码。
+
+运行命令（Bash）：
+    cd /nvme/cch/3DGS_SLAM
+    python3 deployment/install_unidepth_runtime.py
+"""
 
 import hashlib
 import json
@@ -37,8 +42,8 @@ def main():
             destination = target.joinpath(*path.parts)
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(source.extractfile(member).read())
-    # V2 inference does not use V1's legacy Nyström attention or the optional
-    # 3D evaluation KNN extension. Avoid eagerly importing those components.
+    # V2 推理不使用 V1 的旧版 Nyström 注意力或可选的三维评估 KNN 扩展，
+    # 因此避免预先导入这些组件。
     replacements = {
         "unidepth/models/__init__.py": [("from .unidepthv1 import UniDepthV1\n", ""), ('    "UniDepthV1",\n', "")],
         "unidepth/layers/__init__.py": [("from .nystrom_attention import NystromBlock\n", ""), ('    "NystromBlock",\n', "")],

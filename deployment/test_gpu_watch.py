@@ -1,4 +1,9 @@
-"""CPU-only regression checks for GPU gating; never launch a GPU workload."""
+"""仅使用 CPU 回归测试 GPU 空闲触发条件，不启动 GPU 计算任务。
+
+运行命令（Bash，仅 CPU 测试）：
+    cd /nvme/cch/3DGS_SLAM
+    python3 deployment/test_gpu_watch.py
+"""
 
 import math
 import fcntl
@@ -64,7 +69,7 @@ class IdleTests(unittest.TestCase):
         advance(tracker, 0, 290)
         tracker.update([], 300)
         self.assertEqual(tracker.update([gpu()], 310)[0]["idle_seconds"], 0)
-        tracker.reset()  # Monitor invokes this on a failed query.
+        tracker.reset()  # 监控程序在查询失败时调用此方法。
         self.assertEqual(tracker.update([gpu()], 320)[0]["idle_seconds"], 0)
 
     def test_sampling_gap_and_clock_reversal_reset(self):
@@ -97,7 +102,7 @@ class MetricsTests(unittest.TestCase):
 
 class MonitorTests(unittest.TestCase):
     def test_one_shot_launch_and_exit_status(self):
-        # Accelerate the clock and fake the child, without sleeping or using GPUs.
+        # 加速模拟时钟并模拟子进程，无需实际等待或使用 GPU。
         for exitcode in (0, 1):
             with self.subTest(exitcode=exitcode), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)

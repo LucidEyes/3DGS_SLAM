@@ -1,4 +1,12 @@
-"""Publish synthetic RGB-D frames for plumbing tests, without a camera/model."""
+"""发布合成 RGB-D 帧以测试数据链路，无需真实相机或模型。
+
+运行命令（Bash）：
+    cd /nvme/cch/3DGS_SLAM
+    source deployment/activate.sh
+    python deployment/synthetic_camera.py --seconds 90
+若另一个终端已运行同一 ROS_DOMAIN_ID 的 SLAM，可要求收到点云和轨迹：
+    python deployment/synthetic_camera.py --seconds 90 --require-output
+"""
 
 import argparse
 import time
@@ -56,7 +64,7 @@ def main():
         stamp = node.get_clock().now().to_msg()
         info.header.stamp = stamp
         info.header.frame_id = "camera_color_optical_frame"
-        # Slow image translation exercises tracking; these are not accuracy data.
+        # 缓慢平移图像以验证跟踪流程；这些数据不用于精度评估。
         image = bridge.cv2_to_imgmsg(np.roll(texture, frames // 2, axis=1), encoding="bgr8")
         depth_message = bridge.cv2_to_imgmsg(depth, encoding="16UC1")
         image.header = info.header

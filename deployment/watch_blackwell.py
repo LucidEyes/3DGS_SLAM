@@ -1,9 +1,15 @@
-"""Wait for one idle Blackwell GPU, then run the SLAM benchmark exactly once.
+"""等待一张 Blackwell GPU 空闲后，仅运行一轮 SLAM 基准测试。
 
-Standard library only. This process does not create a CUDA context. A sampled
-utilization below 5% AND used memory below 1,000,000,000 bytes on the SAME GPU
-must persist for at least 300 seconds. Poll errors, missing GPUs, or sampling
-gaps longer than 30 seconds reset the timer. No GPU reservation is implied.
+仅依赖标准库，监控进程不会创建 CUDA 上下文。同一张 GPU 的采样利用率
+必须持续至少 300 秒低于 5%，且已用显存同时低于 1,000,000,000 字节。
+轮询错误、GPU 消失或采样间隔超过 30 秒都会重置计时。此监控不预留 GPU。
+
+运行命令（Bash，后台监控满足空闲条件后会自动运行一轮 GPU 基准测试）：
+    cd /nvme/cch/3DGS_SLAM
+    python3 deployment/watch_blackwell.py --detach
+查看状态或停止监控：
+    python3 deployment/watch_blackwell.py --status
+    python3 deployment/watch_blackwell.py --stop
 """
 
 import argparse
@@ -107,7 +113,7 @@ def monitor():
                         candidates = tracker.update(query_gpus(), time.monotonic())
                         qualified = [gpu for gpu in candidates if gpu["idle_seconds"] >= HOLD_SECONDS and gpu["eligible"]]
                         if qualified:
-                            # Validate again immediately before selecting the GPU.
+                            # 在选定 GPU 前立即再次验证空闲条件。
                             candidates = tracker.update(query_gpus(), time.monotonic())
                             qualified = [gpu for gpu in candidates if gpu["idle_seconds"] >= HOLD_SECONDS and gpu["eligible"]]
                         samples.write(json.dumps(dict(time=timestamp(), candidates=candidates), ensure_ascii=False) + "\n")
@@ -129,8 +135,8 @@ def monitor():
 
             output = ROOT / ".deployment/benchmarks" / (time.strftime("%Y%m%d-%H%M%S") + "-" + uuid4().hex[:8])
             command = ["bash", str(ROOT / "deployment/run_benchmark.sh"), "--gpu-uuid", selected["uuid"], "--output-dir", str(output)]
-            # Keep suite stdout outside its output directory: the suite creates
-            # that directory exclusively to prevent overwriting older results.
+            # 将测试套件的标准输出保存在结果目录之外；套件要求新建该目录，
+            # 以避免覆盖历史结果。
             console = output.with_suffix(".console.log")
             console.parent.mkdir(parents=True, exist_ok=True)
             save_state(state, state="starting_benchmark", selected_gpu=selected, output_directory=str(output),
@@ -174,7 +180,7 @@ def main():
         print((WORK / "status.json").read_text() if (WORK / "status.json").exists() else "Monitor has not been started")
         return 0
     if args.stop:
-        # Hold no lock here: the running monitor owns it until after cleanup.
+        # 此处不持有锁；运行中的监控进程会在清理结束后释放锁。
         state = json.loads((WORK / "status.json").read_text())
         pid = state["pid"]
         try:

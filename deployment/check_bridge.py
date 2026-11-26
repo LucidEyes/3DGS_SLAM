@@ -1,4 +1,10 @@
-"""Verify bidirectional Zenoh routing between two isolated DDS domains."""
+"""验证两个隔离 DDS 域之间的 Zenoh 双向路由。
+
+运行命令（Bash，需先安装 Zenoh 桥接器）：
+    cd /nvme/cch/3DGS_SLAM
+    source deployment/activate.sh
+    python deployment/check_bridge.py
+"""
 
 import argparse
 import json

@@ -1,4 +1,10 @@
-"""Small, standard-library-only nvidia-smi helpers (memory is reported in MiB)."""
+"""仅依赖标准库的 nvidia-smi 辅助工具，显存用量以 MiB 为单位。
+
+本文件是公共工具模块，没有独立的主函数入口。终端调用示例（Bash）：
+    cd /nvme/cch/3DGS_SLAM
+    python3 -c 'from deployment.gpu_metrics import query_gpus; print(query_gpus())'
+该命令仅查询 nvidia-smi，不启动 GPU 计算。
+"""
 
 import csv
 from datetime import datetime

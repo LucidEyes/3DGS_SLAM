@@ -1,4 +1,9 @@
-"""Install the pinned official x86_64 bridge compatible with Ubuntu 22.04."""
+"""安装与 Ubuntu 22.04 兼容的固定版本官方 x86_64 桥接器。
+
+运行命令（Bash，在服务器项目根目录；本地部署时替换 cd 路径）：
+    cd /nvme/cch/3DGS_SLAM
+    python3 deployment/install_bridge.py
+"""
 
 import hashlib
 from pathlib import Path
@@ -8,7 +13,7 @@ import zipfile
 
 VERSION = "1.4.0"
 NAME = f"zenoh-plugin-ros2dds-{VERSION}-x86_64-unknown-linux-gnu-standalone.zip"
-# Recorded SHA256 of the official pinned release archive.
+# 固定版本官方发布归档的 SHA256 校验值。
 SHA256 = "a424883ebfeadcacffc603f728d078e9d31fd37737d7e17a06efe0bbfa927028"
 
 

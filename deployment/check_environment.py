@@ -1,10 +1,18 @@
-"""Check ROS/OpenCV ABI, Python imports, CUDA and the compiled KNN kernel."""
+"""检查 ROS/OpenCV 二进制接口兼容性、Python 模块导入、CUDA 和已编译的 KNN 内核。
+
+运行命令（Bash，将 GPU-实际UUID 替换为已分配的 GPU UUID）：
+    cd /nvme/cch/3DGS_SLAM
+    source deployment/activate.sh
+    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/check_environment.py
+同时验证 UniDepth 推理：
+    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/check_environment.py --depth
+"""
 
 import argparse
 import importlib
 from pathlib import Path
 
-# Conda OpenCV must load its JPEG/PNG libraries before torchvision.
+# Conda 的 OpenCV 必须在 torchvision 之前加载其 JPEG/PNG 库。
 import cv2
 import numpy as np
 import torch

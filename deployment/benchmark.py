@@ -1,8 +1,13 @@
-"""Reproducible headless SLAM performance suite; all outputs are kept on disk.
+"""可复现的无界面 SLAM 性能测试套件，所有输出均保存到磁盘。
 
-Uses production iterations and a deterministic synthetic textured plane, so it
-measures server performance, not trajectory accuracy or SSH/network performance.
-Run via run_benchmark.sh so ROS and the pinned UniDepth runtime are activated.
+使用正式配置的迭代次数和确定性合成纹理平面，测量服务器性能，
+不评价轨迹精度或 SSH 与网络性能。
+通过 run_benchmark.sh 运行，以激活 ROS 和固定版本的 UniDepth 运行环境。
+
+运行命令（Bash，将 GPU-实际UUID 替换为已分配的 GPU UUID）：
+    cd /nvme/cch/3DGS_SLAM
+    bash deployment/run_benchmark.sh --gpu-uuid GPU-实际UUID
+该入口自动激活环境，并执行包含 GPU 计算的完整基准测试。
 """
 
 import argparse
@@ -42,8 +47,8 @@ def summary(values):
 def stop_group(process):
     if process is None:
         return
-    # Each child starts a private process group; also stop descendants if its
-    # leader has already exited after an exception.
+    # 每个子进程都创建独立的进程组；即使组长进程已因异常退出，
+    # 也要停止该组中的后代进程。
     for signum, timeout in ((signal.SIGINT, 20), (signal.SIGTERM, 10), (signal.SIGKILL, 5)):
         try:
             os.killpg(process.pid, signum)
@@ -92,7 +97,7 @@ def camera_worker(args):
     node.create_subscription(PointCloud2, "/monoGS/cloud", cloud, 10)
     node.create_subscription(RosPath, "/monoGS/trajectory", trajectory, 10)
     width, height = args.width, args.height
-    # Seeded multiscale texture; sinusoidal subpixel translation of a 2 m plane.
+    # 使用固定随机种子的多尺度纹理，对距离 2 米的平面施加正弦变化的亚像素平移。
     rng = np.random.default_rng(20261121)
     texture = rng.integers(20, 235, (height, width, 3), dtype=np.uint8)
     texture = cv2.GaussianBlur(texture, (3, 3), .6)
@@ -133,7 +138,7 @@ def camera_worker(args):
 
 
 def slam_worker(args):
-    import cv2  # Load Conda JPEG/PNG before torchvision's bundled libraries.
+    import cv2  # 在 torchvision 自带的库之前加载 Conda 的 JPEG/PNG 库。
     import torch
     import runpy
 
@@ -258,7 +263,7 @@ def run_slam(args, mode, directory, environment):
     import yaml
     sys.path.insert(0, str(ROOT / "MonoGS"))
     from utils.config_utils import load_config
-    # Inherited config paths are relative to MonoGS in the production entrypoint.
+    # 正式运行入口中的继承配置路径以 MonoGS 目录为基准。
     previous = Path.cwd()
     try:
         os.chdir(ROOT / "MonoGS")
