@@ -143,6 +143,15 @@ python3 deployment/test_gpu_watch.py
 
 验证包括 300 秒边界、严格阈值、同卡连续计时、计时互不干扰、异常和间断重置、排除 Ada、重复监控锁，以及模拟触发后的单次执行和成功/失败状态。模拟测试不启动真实基准。
 
+只验证 SLAM 退出时的队列阻塞问题，不运行 GPU benchmark：
+
+```bash
+cd /nvme/cch/3DGS_SLAM
+CUDA_VISIBLE_DEVICES='' .envs/gs-humble/bin/python deployment/test_slam_shutdown.py
+```
+
+测试使用 `spawn` 子进程和 CPU 消息，不导入 PyTorch 或 ROS。覆盖旧清理逻辑的阻塞复现、大消息积压、消息序列化尚未完成、退出确认握手、子进程崩溃和超时回收。后端收到停止请求后按队列顺序发送结束标记，主进程继续接收并丢弃未处理的地图更新，确认收到标记后允许后端退出；退出失败会报告错误，不再无限等待 `join()`。该测试验证退出协议，不验证 CUDA IPC 或完整 SLAM 的 GPU 运行结果。
+
 ## 6. 本次部署验证记录
 
 2026-11-21 23:36（北京时间）已启动后台监控，PID 为 **1122295**。通过后续独立查询确认进程仍运行，父进程为 PID 1，独立会话编号为 1122295；采样文件已连续更新。此 PID 仅代表本次启动，后续以 `status.json` 为准。
