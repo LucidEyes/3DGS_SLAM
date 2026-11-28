@@ -2,8 +2,8 @@
 
 运行命令（Bash，需先安装 Zenoh 桥接器）：
     cd /nvme/cch/3DGS_SLAM
-    source deployment/activate.sh
-    python deployment/check_bridge.py
+    source deployment/server/env/activate.sh
+    python deployment/shared/test/check_bridge.py
 """
 
 import argparse
@@ -40,11 +40,11 @@ def worker(domain, remote):
 
 
 def main(output_dir=None):
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[3]
     work = output_dir or root / ".deployment/bridge-test"
     work.mkdir(parents=True, exist_ok=True)
     processes, handles = [], []
-    environment = dict(os.environ, ROS_LOCALHOST_ONLY="0", RMW_IMPLEMENTATION="rmw_cyclonedds_cpp", RUST_LOG="warn", TOKIO_WORKER_THREADS="2", CYCLONEDDS_URI=f"file://{root}/deployment/cyclonedds.xml")
+    environment = dict(os.environ, ROS_LOCALHOST_ONLY="0", RMW_IMPLEMENTATION="rmw_cyclonedds_cpp", RUST_LOG="warn", TOKIO_WORKER_THREADS="2", CYCLONEDDS_URI=f"file://{root}/deployment/shared/config/cyclonedds.xml")
     try:
         for domain, mode in ((81, "router"), (82, "client")):
             config = {

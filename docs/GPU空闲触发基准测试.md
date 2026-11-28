@@ -22,7 +22,7 @@
 
 ```bash
 cd /nvme/cch/3DGS_SLAM
-python3 deployment/watch_blackwell.py --detach
+python3 deployment/server/run/watch_blackwell.py --detach
 ```
 
 启动后会显示 PID。程序使用独立会话，输入输出均重定向到文件，因此关闭 SSH 不影响运行。文件锁防止同时启动多个监控实例。程序不会自动跨服务器重启恢复；重启后需要重新启动，空闲时间从零计算。
@@ -31,7 +31,7 @@ python3 deployment/watch_blackwell.py --detach
 
 ```bash
 cd /nvme/cch/3DGS_SLAM
-python3 deployment/watch_blackwell.py --status
+python3 deployment/server/run/watch_blackwell.py --status
 tail -f .deployment/gpu-watch/monitor.log
 ```
 
@@ -46,8 +46,8 @@ waiting → starting_benchmark → benchmark_running → completed / failed
 
 ```bash
 cd /nvme/cch/3DGS_SLAM
-python3 deployment/watch_blackwell.py --stop
-python3 deployment/watch_blackwell.py --status
+python3 deployment/server/run/watch_blackwell.py --stop
+python3 deployment/server/run/watch_blackwell.py --status
 ```
 
 停止命令会检查 PID 对应的程序路径后发送停止请求。如果测试正在运行，会先请求测试保存并清理其子进程；清理期间等待状态变为 `stopped`。不要反复发送停止请求。`monitor.pid` 和 `status.json` 会保留最后一次运行信息，文件存在不代表进程仍在运行；可用记录的 PID 配合 `ps -p PID` 确认。
@@ -66,7 +66,7 @@ python3 deployment/watch_blackwell.py --status
 
 ## 3. 自动执行的测试全过程
 
-入口是 `deployment/run_benchmark.sh`，它激活 `.envs/gs-humble` 并运行 `deployment/benchmark.py`，无需先手动激活 ROS。完整流程：
+入口是 `deployment/server/run/run_benchmark.sh`，它激活 `.envs/gs-humble` 并运行 `deployment/server/run/benchmark.py`，无需先手动激活 ROS。完整流程：
 
 | 阶段 | 实际检查与输出 |
 |---|---|
@@ -127,7 +127,7 @@ python3 deployment/watch_blackwell.py --status
 ```bash
 cd /nvme/cch/3DGS_SLAM
 nvidia-smi --query-gpu=index,uuid,name,memory.used,utilization.gpu --format=csv
-bash deployment/run_benchmark.sh --gpu-uuid GPU-替换为实际UUID
+bash deployment/server/run/run_benchmark.sh --gpu-uuid GPU-替换为实际UUID
 ```
 
 手动入口直接运行测试，不等待空闲。不要在监控等待期间另行运行同一测试，避免相互影响。测试本身另有文件锁，防止并行启动多轮。
@@ -138,7 +138,7 @@ bash deployment/run_benchmark.sh --gpu-uuid GPU-替换为实际UUID
 
 ```bash
 cd /nvme/cch/3DGS_SLAM
-python3 deployment/test_gpu_watch.py
+python3 deployment/server/test/test_gpu_watch.py
 ```
 
 验证包括 300 秒边界、严格阈值、同卡连续计时、计时互不干扰、异常和间断重置、排除 Ada、重复监控锁，以及模拟触发后的单次执行和成功/失败状态。模拟测试不启动真实基准。
@@ -147,7 +147,7 @@ python3 deployment/test_gpu_watch.py
 
 ```bash
 cd /nvme/cch/3DGS_SLAM
-CUDA_VISIBLE_DEVICES='' .envs/gs-humble/bin/python deployment/test_slam_shutdown.py
+CUDA_VISIBLE_DEVICES='' .envs/gs-humble/bin/python deployment/server/test/test_slam_shutdown.py
 ```
 
 测试使用 `spawn` 子进程和 CPU 消息，不导入 PyTorch 或 ROS。覆盖旧清理逻辑的阻塞复现、大消息积压、消息序列化尚未完成、退出确认握手、子进程崩溃和超时回收。后端收到停止请求后按队列顺序发送结束标记，主进程继续接收并丢弃未处理的地图更新，确认收到标记后允许后端退出；退出失败会报告错误，不再无限等待 `join()`。该测试验证退出协议，不验证 CUDA IPC 或完整 SLAM 的 GPU 运行结果。

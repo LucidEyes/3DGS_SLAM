@@ -6,10 +6,10 @@
 
 运行命令（Bash，后台监控满足空闲条件后会自动运行一轮 GPU 基准测试）：
     cd /nvme/cch/3DGS_SLAM
-    python3 deployment/watch_blackwell.py --detach
+    python3 deployment/server/run/watch_blackwell.py --detach
 查看状态或停止监控：
-    python3 deployment/watch_blackwell.py --status
-    python3 deployment/watch_blackwell.py --stop
+    python3 deployment/server/run/watch_blackwell.py --status
+    python3 deployment/server/run/watch_blackwell.py --stop
 """
 
 import argparse
@@ -28,7 +28,7 @@ from uuid import uuid4
 from gpu_metrics import atomic_json, query_gpus, timestamp
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 WORK = ROOT / ".deployment/gpu-watch"
 INTERVAL = 10.0
 HOLD_SECONDS = 300.0
@@ -134,7 +134,7 @@ def monitor():
                     time.sleep(INTERVAL)
 
             output = ROOT / ".deployment/benchmarks" / (time.strftime("%Y%m%d-%H%M%S") + "-" + uuid4().hex[:8])
-            command = ["bash", str(ROOT / "deployment/run_benchmark.sh"), "--gpu-uuid", selected["uuid"], "--output-dir", str(output)]
+            command = ["bash", str(ROOT / "deployment/server/run/run_benchmark.sh"), "--gpu-uuid", selected["uuid"], "--output-dir", str(output)]
             # 将测试套件的标准输出保存在结果目录之外；套件要求新建该目录，
             # 以避免覆盖历史结果。
             console = output.with_suffix(".console.log")

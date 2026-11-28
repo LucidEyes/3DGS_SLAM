@@ -22,6 +22,8 @@ RViz 显示点云与轨迹，不提供原版 Gaussian GUI 的全部渲染功能�
 
 ## 2. 本部署使用的版本及目录
 
+脚本按运行端分为 `deployment/local`、`deployment/server`、`deployment/shared`，再按 `env`、`install`、`run`、`test`、`config` 分类。入口索引见 [部署目录导航](../deployment/README.md)。
+
 | 组件 | 配置 |
 |---|---|
 | 本地 ROS / 仿真 | 原生 ROS 2 Jazzy + Gazebo Harmonic + TurtleBot4 Simulator，Ubuntu 24.04 |
@@ -47,9 +49,9 @@ RViz 显示点云与轨迹，不提供原版 Gaussian GUI 的全部渲染功能�
 | `.deployment/unidepth-runtime` | 与权重架构匹配的官方 UniDepth V2 源码 |
 | `.deployment/logs` | 安装和验收日志 |
 | `.deployment/results` | 正式运行的地图、轨迹和配置 |
-| `deployment/activate.sh` | 每个服务器 ROS 终端 source 的 Humble 环境脚本 |
-| `deployment/activate_jazzy.sh` | 每个本地 ROS 终端 source 的 Jazzy 环境脚本 |
-| `deployment/start_turtlebot4.sh` | 本地原生仿真及 MonoGS RViz 入口 |
+| `deployment/server/env/activate.sh` | 每个服务器 ROS 终端 source 的 Humble 环境脚本 |
+| `deployment/local/env/activate.sh` | 每个本地 ROS 终端 source 的 Jazzy 环境脚本 |
+| `deployment/local/run/turtlebot4.sh` | 本地原生仿真及 MonoGS RViz 入口 |
 
 `.envs` 和 `.deployment` 已加入 Git 忽略列表。不要把服务器 Conda 环境复制到本地；本地只需系统 Jazzy 和用户目录内的 Zenoh 桥接器。
 
@@ -81,7 +83,7 @@ git submodule update --init --recursive
 
 ```bash
 cd /nvme/cch/3DGS_SLAM
-bash deployment/install_server.sh
+bash deployment/server/install/install.sh
 ```
 
 安装脚本依次创建 RoboStack 环境、安装 PyTorch 和推理依赖、编译 CUDA 扩展、安装桥接器、下载模型，最后检查依赖并导出版本清单。已有项目环境不会被删除。脚本可重新执行，但重新编译会耗时。
@@ -89,28 +91,28 @@ bash deployment/install_server.sh
 若 Hugging Face 原站不可达，可以使用镜像传输相同的固定版本文件：
 
 ```bash
-HF_ENDPOINT=https://hf-mirror.com bash deployment/install_server.sh
+HF_ENDPOINT=https://hf-mirror.com bash deployment/server/install/install.sh
 ```
 
-模型版本固定在 `deployment/download_model.py` 中；权重下载后按照仓库 LFS SHA256 校验，并生成 `download-manifest.json`。模型目录不包含 `.part` 文件且存在 `config.json`、`model.safetensors` 才表示下载完成。
+模型版本固定在 `deployment/server/install/download_model.py` 中；权重下载后按照仓库 LFS SHA256 校验，并生成 `download-manifest.json`。模型目录不包含 `.part` 文件且存在 `config.json`、`model.safetensors` 才表示下载完成。
 
-项目内的 UniDepth 子模块来自 2024 年，与模型仓库当前公开的 V2 权重架构不匹配。本部署通过 `PYTHONPATH` 使用隔离下载的官方 V2 发布版源码（提交 `cd8b90de1f5ffac697a6d18f9cc21503c8278325`），保留原子模块不变，并严格加载匹配权重。安装脚本和源码清单记录在 `deployment/install_unidepth_runtime.py` 及运行目录的 `source-manifest.json`。
+项目内的 UniDepth 子模块来自 2024 年，与模型仓库当前公开的 V2 权重架构不匹配。本部署通过 `PYTHONPATH` 使用隔离下载的官方 V2 发布版源码（提交 `cd8b90de1f5ffac697a6d18f9cc21503c8278325`），保留原子模块不变，并严格加载匹配权重。安装脚本和源码清单记录在 `deployment/server/install/install_unidepth_runtime.py` 及运行目录的 `source-manifest.json`。
 
 隔离运行时只关闭了 V1 模型、旧 Nyström 层和三维评估模块的自动导入，避免为 V2 推理安装无关扩展；V2 网络和参数不做替换。DINO attention 使用 PyTorch 自带实现。日志中的 `xFormers not available`、未安装训练用 `extract_patches` 提示不代表推理失败，以 `--depth` 的真实推理检查为准。
 
-不要额外执行 `pip install -e UniDepth`：旧源码及其完整依赖约束不用于本部署。实际推理依赖由 `deployment/requirements-runtime.txt` 提供。
+不要额外执行 `pip install -e UniDepth`：旧源码及其完整依赖约束不用于本部署。实际推理依赖由 `deployment/server/install/requirements-runtime.txt` 提供。
 
 ### 3.3 每个服务器终端激活环境
 
 ```bash
 cd /nvme/cch/3DGS_SLAM
-source deployment/activate.sh
+source deployment/server/env/activate.sh
 which python
 which ros2
 which zenoh-bridge-ros2dds
 ```
 
-`activate.sh` 会加载项目环境、源码路径、回环 DDS 配置和模型缓存目录，不修改 `.bashrc`。RoboStack 激活脚本读取部分未定义变量，不要在 source 前启用 `set -u`。
+`deployment/server/env/activate.sh` 会加载项目环境、源码路径、回环 DDS 配置和模型缓存目录，不修改 `.bashrc`。RoboStack 激活脚本读取部分未定义变量，不要在 source 前启用 `set -u`。
 
 若以后使用其他用户安装的 CUDA 12.8，可在激活前设置 `CUDA_HOME`。CUDA 编译器、PyTorch CUDA 版本和 GPU 架构必须匹配。`nvidia-smi` 中的 CUDA 版本是驱动支持上限，不能替代 `nvcc --version`。
 
@@ -126,13 +128,13 @@ nvidia-smi --query-gpu=index,uuid,name,memory.free,utilization.gpu --format=csv
 
 ```bash
 export CUDA_VISIBLE_DEVICES=GPU-替换成实际UUID
-python deployment/check_environment.py
-python deployment/check_environment.py --depth
-python deployment/test_ros_conversions.py
-python deployment/check_bridge.py
-python deployment/check_slam.py
-python deployment/check_slam.py --interrupt
-python deployment/check_slam.py --rgb
+python deployment/server/test/check_environment.py
+python deployment/server/test/check_environment.py --depth
+python deployment/server/test/test_ros_conversions.py
+python deployment/shared/test/check_bridge.py
+python deployment/server/test/check_slam.py
+python deployment/server/test/check_slam.py --interrupt
+python deployment/server/test/check_slam.py --rgb
 python -m pip check
 ```
 
@@ -146,7 +148,7 @@ python -m pip check
 
 本地采用 **ROS 2 Jazzy + Gazebo Harmonic + TurtleBot4 Simulator 原生仿真**，不再使用 TurtleBot4 Docker 镜像，也不需要创建本地 Humble Conda 环境。本地保留仓库中的 `deployment` 目录即可，不必安装服务器 CUDA、PyTorch 和 UniDepth 依赖。
 
-建议从当前仓库获取最新部署文件，再同步必要的服务器脚本；不要用服务器上的旧文件覆盖本地新配置。服务器至少需同步 `deployment/start_server.sh`，确保桥接器显式使用 `ROS_DISTRO=humble`。SSH 非默认端口可使用 Host 别名或为 `ssh` 增加 `-p 端口`。
+建议从当前仓库获取最新部署文件，再同步必要的服务器脚本；不要用服务器上的旧文件覆盖本地新配置。本次目录重构后应同步整个 `deployment/` 目录，不能仅复制启动脚本；服务器启动入口为 `deployment/server/run/start.sh`，会显式设置桥接器 `ROS_DISTRO=humble`。SSH 非默认端口可使用 Host 别名或为 `ssh` 增加 `-p 端口`。
 
 ### 4.2 安装原生 Jazzy 与仿真器
 
@@ -163,25 +165,25 @@ sudo apt install gz-harmonic ros-jazzy-turtlebot4-simulator \
 
 ### 4.3 每个本地 ROS 终端激活环境
 
-在本地图形桌面中打开新终端，不激活 Conda，也不 source 服务器的 `deployment/activate.sh`：
+在本地图形桌面中打开新终端，不激活 Conda，也不 source 服务器的 `deployment/server/env/activate.sh`：
 
 ```bash
 cd "$HOME/3DGS_SLAM"
-source deployment/activate_jazzy.sh
-python3 deployment/install_bridge.py
+source deployment/local/env/activate.sh
+python3 deployment/shared/install/install_bridge.py
 ```
 
-`install_bridge.py` 只在首次安装或恢复桥接器时执行，安装固定的官方 Zenoh 1.4.0 二进制到 `.deployment/bin`。之后每个本地 ROS 终端只需 source `activate_jazzy.sh`。脚本统一设置 `ROS_DISTRO=jazzy`、`ROS_DOMAIN_ID=42`、CycloneDDS 及回环单播 XML，并拒绝在已激活 Conda 或其他 ROS 发行版的终端中运行。
+`install_bridge.py` 只在首次安装或恢复桥接器时执行，安装固定的官方 Zenoh 1.4.0 二进制到 `.deployment/bin`。之后每个本地 ROS 终端只需 source `deployment/local/env/activate.sh`。脚本统一设置 `ROS_DISTRO=jazzy`、`ROS_DOMAIN_ID=42`、CycloneDDS 及回环单播 XML，并拒绝在已激活 Conda 或其他 ROS 发行版的终端中运行。
 
-本机不使用 `local-environment.yml` 创建 Humble 环境；该文件仅保留供旧环境或可选跨版本隔离测试使用。图形窗口必须在本地图形会话运行，服务器的 SSH 终端不能替代本地显示会话。
+本机不使用 `deployment/local/install/legacy-humble-environment.yml` 创建 Humble 环境；该文件仅保留供旧环境或可选跨版本隔离测试使用。图形窗口必须在本地图形会话运行，服务器的 SSH 终端不能替代本地显示会话。
 
 ### 4.4 启动 TurtleBot4 的 warehouse 场景
 
 ```bash
 cd "$HOME/3DGS_SLAM"
-source deployment/activate_jazzy.sh
-bash deployment/start_turtlebot4.sh check
-bash deployment/start_turtlebot4.sh sim rviz:=true
+source deployment/local/env/activate.sh
+bash deployment/local/run/turtlebot4.sh check
+bash deployment/local/run/turtlebot4.sh sim rviz:=true
 ```
 
 脚本直接调用以下原生启动命令，并默认使用 `warehouse`：
@@ -193,7 +195,7 @@ ros2 launch turtlebot4_gz_bringup turtlebot4_gz.launch.py \
 
 `check` 列出实际安装版本的启动参数。首次加载 warehouse 会从 Gazebo Fuel 下载仓库、货架等模型，期间 GUI 可能等待资源；后续使用用户目录下的 Fuel 缓存。只保留一套仿真实例。脚本不再提供 Docker `build` 或容器启动功能。
 
-另开已 source `activate_jazzy.sh` 的终端检查：
+另开已 source `deployment/local/env/activate.sh` 的终端检查：
 
 ```bash
 ros2 topic echo /clock --once
@@ -209,7 +211,7 @@ ros2 topic list -t --no-daemon
 
 ```bash
 cd /nvme/cch/3DGS_SLAM
-bash deployment/start_server.sh bridge
+bash deployment/server/run/start.sh bridge
 ```
 
 入口会在 Humble 环境中显式设置桥接器 `ROS_DISTRO=humble`。保留终端，桥接器只监听服务器 `127.0.0.1:7447`。可以用 `ss -ltn 'sport = :7447'` 检查。
@@ -231,13 +233,13 @@ ssh -N -T \
 
 ```bash
 cd "$HOME/3DGS_SLAM"
-source deployment/activate_jazzy.sh
-ROS_DISTRO=jazzy .deployment/bin/zenoh-bridge-ros2dds -c deployment/zenoh-local.json5
+source deployment/local/env/activate.sh
+ROS_DISTRO=jazzy .deployment/bin/zenoh-bridge-ros2dds -c deployment/local/config/zenoh.json5
 ```
 
-本配置用 `deployment/cyclonedds.xml` 将 DDS 绑定到 `lo` 并配置单播发现。因此 `ROS_LOCALHOST_ONLY=0` 是有意设置的，不表示 DDS 会监听外网。不要额外改回 `1` 或混用其他 CycloneDDS XML，以免重复选择 `lo` 导致桥接器失败。
+本配置用 `deployment/shared/config/cyclonedds.xml` 将 DDS 绑定到 `lo` 并配置单播发现。因此 `ROS_LOCALHOST_ONLY=0` 是有意设置的，不表示 DDS 会监听外网。不要额外改回 `1` 或混用其他 CycloneDDS XML，以免重复选择 `lo` 导致桥接器失败。
 
-本地所有 ROS 节点及桥接器必须 source `activate_jazzy.sh`；服务器所有 ROS 节点及桥接器必须 source `activate.sh`。两端使用域 `42` 和各自仓库内的同一份 CycloneDDS XML。仅 source `/opt/ros/jazzy/setup.bash` 不会设置域 `42`，节点会落在默认域 `0`，无法经域 `42` 的桥接器传输。环境修改后须重启已有节点与桥接器，不能只在另一个终端 export。切换过 ROS 环境时先 `ros2 daemon stop`，检查话题可使用 `--no-daemon` 避免旧缓存。
+本地所有 ROS 节点及桥接器必须 source `deployment/local/env/activate.sh`；服务器所有 ROS 节点及桥接器必须 source `deployment/server/env/activate.sh`。两端使用域 `42` 和各自仓库内的同一份 CycloneDDS XML。仅 source `/opt/ros/jazzy/setup.bash` 不会设置域 `42`，节点会落在默认域 `0`，无法经域 `42` 的桥接器传输。环境修改后须重启已有节点与桥接器，不能只在另一个终端 export。切换过 ROS 环境时先 `ros2 daemon stop`，检查话题可使用 `--no-daemon` 避免旧缓存。
 
 桥接器的 `ROS_DISTRO` 也必须与其本机节点一致：Jazzy 发现消息使用 16 字节 GID，Humble 使用 24 字节 GID。设置错误可能出现 `Received invalid message on ros_discovery_info`、GID 长度或反序列化错误。继续使用 `zenoh-bridge-ros2dds` 1.4.0，不切换到另一套 `rmw_zenoh_cpp`。标准话题已验证，其他消息、服务和 action 仍需逐项验证，桥接器不负责转换不同的消息定义。
 
@@ -247,7 +249,7 @@ ROS_DISTRO=jazzy .deployment/bin/zenoh-bridge-ros2dds -c deployment/zenoh-local.
 
 ```bash
 cd "$HOME/3DGS_SLAM"
-source deployment/activate_jazzy.sh
+source deployment/local/env/activate.sh
 ros2 run demo_nodes_cpp talker
 ```
 
@@ -255,13 +257,13 @@ ros2 run demo_nodes_cpp talker
 
 ```bash
 cd /nvme/cch/3DGS_SLAM
-source deployment/activate.sh
+source deployment/server/env/activate.sh
 ros2 run demo_nodes_cpp listener
 ```
 
 服务器应连续收到 `Hello World`。然后交换两端角色再测试一次。完成后用 Ctrl+C 结束测试节点，保留两个桥接器和 SSH 隧道。2026-11-28 已通过实际 SSH/Zenoh 链路验证 Jazzy → Humble 的 `Hello World` 和 Humble → Jazzy 的独立字符串探测消息。
 
-本机已有旧 Humble Conda 环境时，也可执行 `python3 deployment/check_cross_distro_bridge.py`，在 DDS 域 85/86 和两个桥接器之间做离线于服务器的双向 String 测试；日志保存在 `.deployment/cross-distro-bridge-test`。这是可选排错工具，本地日常运行不依赖 Humble 环境；该测试不覆盖 SSH、真实服务器或图像传输。
+本机已有旧 Humble Conda 环境时，也可执行 `python3 deployment/local/test/check_cross_distro_bridge.py`，在 DDS 域 85/86 和两个桥接器之间做离线于服务器的双向 String 测试；日志保存在 `.deployment/cross-distro-bridge-test`。这是可选排错工具，本地日常运行不依赖 Humble 环境；该测试不覆盖 SSH、真实服务器或图像传输。
 
 ## 6. 本地相机与服务器话题配置
 
@@ -270,7 +272,7 @@ ros2 run demo_nodes_cpp listener
 先完成第 4.4 节和第 5 节，再在本机查看实际 OAK-D 图像与内参话题：
 
 ```bash
-source deployment/activate_jazzy.sh
+source deployment/local/env/activate.sh
 ros2 topic list -t --no-daemon
 ros2 topic echo /oakd/rgb/preview/image_raw --field header --once
 ros2 topic echo /oakd/rgb/preview/camera_info --once
@@ -304,8 +306,8 @@ ros2 topic echo /clock --once
 
 ```bash
 cd "$HOME/3DGS_SLAM"
-source deployment/activate_jazzy.sh
-python3 deployment/local_camera.py --device 0 --width 640 --height 480 --fps 5
+source deployment/local/env/activate.sh
+python3 deployment/local/run/camera.py --device 0 --width 640 --height 480 --fps 5
 ```
 
 使用该可选脚本前，本地安装 `sudo apt install python3-opencv python3-numpy ros-jazzy-cv-bridge`。`--device` 可填写摄像头编号或视频文件路径。脚本无需 sudo，但用户必须已经拥有摄像头设备访问权限；缺少设备权限需要设备所有者或管理员处理。文件结束会停止发布，测试长视频时注意服务器帧超时。
@@ -329,7 +331,7 @@ ROS_topics:
 ```
 
 ```bash
-python3 deployment/local_camera.py --device 0 --width 640 --height 480 \
+python3 deployment/local/run/camera.py --device 0 --width 640 --height 480 \
   --fps 5 --calibration /本地实际路径/camera.json
 ```
 
@@ -371,13 +373,13 @@ ros2 topic hz "$RGB_TOPIC"
 ```bash
 cd /nvme/cch/3DGS_SLAM
 export CUDA_VISIBLE_DEVICES=GPU-替换成实际UUID
-bash deployment/start_server.sh slam
+bash deployment/server/run/start.sh slam
 ```
 
 RGB-D 模式：
 
 ```bash
-bash deployment/start_server.sh slam configs/live/ROS_rgbd_headless.yaml
+bash deployment/server/run/start.sh slam configs/live/ROS_rgbd_headless.yaml
 ```
 
 脚本会进入正确的 `MonoGS` 工作目录并加上 `--headless`。不要在实时模式添加 `--eval`；相机输入没有真值轨迹，不能进行 ATE 评估。
@@ -400,8 +402,8 @@ bash deployment/start_server.sh slam configs/live/ROS_rgbd_headless.yaml
 
 ```bash
 cd "$HOME/3DGS_SLAM"
-source deployment/activate_jazzy.sh
-rviz2 -d deployment/turtlebot4/monogs.rviz
+source deployment/local/env/activate.sh
+rviz2 -d deployment/local/config/monogs.rviz
 ```
 
 仿真输入时，在 RViz 命令末尾加 `--ros-args -p use_sim_time:=true`；真实相机输入时使用默认系统时间。Image 显示项的话题改为实际输入，例如 `/oakd/rgb/preview/image_raw`。
@@ -436,19 +438,19 @@ rsync -av cch@服务器SSH地址:/nvme/cch/3DGS_SLAM/.deployment/results/ \
 服务器终端一，激活环境后：
 
 ```bash
-python deployment/synthetic_camera.py --seconds 60 --require-output
+python deployment/server/test/synthetic_camera.py --seconds 60 --require-output
 ```
 
 服务器终端二：
 
 ```bash
 export CUDA_VISIBLE_DEVICES=GPU-替换成实际UUID
-bash deployment/start_server.sh slam configs/live/ROS_smoke.yaml
+bash deployment/server/run/start.sh slam configs/live/ROS_smoke.yaml
 ```
 
 SLAM 处理 6 帧后应自动保存并退出；终端一应收到非空点云和轨迹，最终成功结束。结果位于 `.deployment/smoke-results`。正式运行不要使用 `ROS_smoke.yaml`，其中的优化迭代次数仅为测试设置。
 
-也可以直接运行 `python deployment/check_slam.py` 自动管理测试进程；`--interrupt` 验证 Ctrl+C 保存退出，`--rgb` 使用 3 帧纯 RGB 输入验证 UniDepth 估计内参和深度的链路。这些自动测试使用单独 DDS 域 83，不要求启动桥接器。
+也可以直接运行 `python deployment/server/test/check_slam.py` 自动管理测试进程；`--interrupt` 验证 Ctrl+C 保存退出，`--rgb` 使用 3 帧纯 RGB 输入验证 UniDepth 估计内参和深度的链路。这些自动测试使用单独 DDS 域 83，不要求启动桥接器。
 
 ## 10. 带宽和常见问题
 
@@ -458,7 +460,7 @@ SLAM 处理 6 帧后应自动保存并退出；终端一应收到非空点云和
 
 | 现象 | 检查和处理 |
 |---|---|
-| `ros2` 不存在或 Python 找不到 `rclpy` | 本地 source `activate_jazzy.sh`，服务器 source `activate.sh`；不要在同一终端混合系统 Jazzy 与 Conda Humble |
+| `ros2` 不存在或 Python 找不到 `rclpy` | 本地 source `deployment/local/env/activate.sh`，服务器 source `deployment/server/env/activate.sh`；不要在同一终端混合系统 Jazzy 与 Conda Humble |
 | 激活时提示变量未定义 | 不要在 RoboStack 激活前启用 `set -u` |
 | Zenoh 提示 glibc 版本不足 | 使用安装脚本固定的 1.4.0 构建，不直接换成 latest |
 | `lo: the same interface may not be selected twice` | 使用本项目 XML，并保持 `ROS_LOCALHOST_ONLY=0`、桥接配置 `ros_localhost_only:false` |

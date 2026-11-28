@@ -1,9 +1,9 @@
-# Source this file from bash: source /path/to/3DGS_SLAM/deployment/activate.sh
+# Source this file from bash: source /path/to/3DGS_SLAM/deployment/server/env/activate.sh
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  echo "Use: source /path/to/3DGS_SLAM/deployment/activate.sh" >&2
+  echo "Use: source /path/to/3DGS_SLAM/deployment/server/env/activate.sh" >&2
   exit 2
 fi
-export GS_PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export GS_PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 export GS_ENV_PREFIX="${GS_ENV_PREFIX:-$GS_PROJECT_ROOT/.envs/gs-humble}"
 if ! declare -F conda >/dev/null; then
   if [[ -n "${CONDA_EXE:-}" ]]; then
@@ -26,7 +26,7 @@ export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-42}"
 # ROS_LOCALHOST_ONLY, which conflicts with the bridge's embedded CycloneDDS.
 export ROS_LOCALHOST_ONLY=0
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-export CYCLONEDDS_URI="file://$GS_PROJECT_ROOT/deployment/cyclonedds.xml"
+export CYCLONEDDS_URI="file://$GS_PROJECT_ROOT/deployment/shared/config/cyclonedds.xml"
 export TOKIO_WORKER_THREADS=2
 export MPLBACKEND=Agg
 export MPLCONFIGDIR="$GS_PROJECT_ROOT/.deployment/cache/matplotlib"

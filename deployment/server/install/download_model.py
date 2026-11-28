@@ -2,9 +2,9 @@
 
 运行命令（Bash）：
     cd /nvme/cch/3DGS_SLAM
-    python3 deployment/download_model.py
+    python3 deployment/server/install/download_model.py
 可选镜像：将上面的 python3 命令替换为：
-    HF_ENDPOINT=https://hf-mirror.com python3 deployment/download_model.py
+    HF_ENDPOINT=https://hf-mirror.com python3 deployment/server/install/download_model.py
 """
 
 import hashlib
@@ -28,7 +28,7 @@ def sha256(path):
 
 
 def main():
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[3]
     destination = root / ".deployment/models/unidepth-v2-vitl14"
     destination.mkdir(parents=True, exist_ok=True)
     endpoint = os.environ.get("HF_ENDPOINT", "https://huggingface.co").rstrip("/")

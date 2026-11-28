@@ -2,8 +2,8 @@
 
 运行命令（Bash）：
     cd /nvme/cch/3DGS_SLAM
-    source deployment/activate.sh
-    python deployment/test_ros_conversions.py
+    source deployment/server/env/activate.sh
+    python deployment/server/test/test_ros_conversions.py
 """
 
 from pathlib import Path
@@ -13,7 +13,7 @@ import unittest
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "MonoGS"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "MonoGS"))
 from utils.ros_utils import OPTICAL_TO_ROS, depth_to_metres, pack_xyz_rgb
 
 

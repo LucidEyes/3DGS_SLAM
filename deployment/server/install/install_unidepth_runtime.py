@@ -2,7 +2,7 @@
 
 运行命令（Bash）：
     cd /nvme/cch/3DGS_SLAM
-    python3 deployment/install_unidepth_runtime.py
+    python3 deployment/server/install/install_unidepth_runtime.py
 """
 
 import hashlib
@@ -18,7 +18,7 @@ SHA256 = "b46bef011dab9a28c902b5735ca77f5395e7110e7453124473f6bc66a25c6919"
 
 
 def main():
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[3]
     work = root / ".deployment"
     work.mkdir(exist_ok=True)
     archive = work / f"unidepth-{COMMIT}.tar.gz"

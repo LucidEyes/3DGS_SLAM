@@ -2,7 +2,7 @@
 
 本文件是公共工具模块，没有独立的主函数入口。终端调用示例（Bash）：
     cd /nvme/cch/3DGS_SLAM
-    python3 -c 'from deployment.gpu_metrics import query_gpus; print(query_gpus())'
+    python3 -c 'from deployment.server.run.gpu_metrics import query_gpus; print(query_gpus())'
 该命令仅查询 nvidia-smi，不启动 GPU 计算。
 """
 

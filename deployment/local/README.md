@@ -6,15 +6,15 @@
 
 ```bash
 cd "$HOME/3DGS_SLAM"
-source deployment/activate_jazzy.sh
-bash deployment/start_turtlebot4.sh check
-bash deployment/start_turtlebot4.sh sim rviz:=true
+source deployment/local/env/activate.sh
+bash deployment/local/run/turtlebot4.sh check
+bash deployment/local/run/turtlebot4.sh sim rviz:=true
 ```
 
-默认加载上游 `warehouse` 场景，首次启动需要下载 Fuel 模型。`start_turtlebot4.sh` 现在直接调用原生 Jazzy 启动文件，不再提供容器构建或运行功能。需要单独显示 MonoGS 点云与轨迹时执行：
+默认加载上游 `warehouse` 场景，首次启动需要下载 Fuel 模型。`deployment/local/run/turtlebot4.sh` 现在直接调用原生 Jazzy 启动文件，不再提供容器构建或运行功能。需要单独显示 MonoGS 点云与轨迹时执行：
 
 ```bash
-bash deployment/start_turtlebot4.sh rviz
+bash deployment/local/run/turtlebot4.sh rviz
 ```
 
 `monogs.rviz` 使用 `map` 坐标系，订阅 `/monoGS/cloud` 和 `/monoGS/trajectory`；在 Image 显示项中选择实际仿真图像话题。

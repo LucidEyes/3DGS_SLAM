@@ -2,11 +2,11 @@
 
 运行命令（Bash，将 GPU-实际UUID 替换为已分配的 GPU UUID）：
     cd /nvme/cch/3DGS_SLAM
-    source deployment/activate.sh
-    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/check_slam.py
+    source deployment/server/env/activate.sh
+    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/server/test/check_slam.py
 纯 RGB 测试或 Ctrl+C 保存退出测试（分别运行）：
-    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/check_slam.py --rgb
-    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/check_slam.py --interrupt
+    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/server/test/check_slam.py --rgb
+    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/server/test/check_slam.py --interrupt
 """
 
 import os
@@ -35,7 +35,7 @@ def main():
     args = parser.parse_args()
     if not os.environ.get("CUDA_VISIBLE_DEVICES"):
         raise SystemExit("Set CUDA_VISIBLE_DEVICES to your allocated GPU before testing")
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[3]
     logs = root / ".deployment/logs"
     logs.mkdir(parents=True, exist_ok=True)
     config = "configs/live/ROS_smoke.yaml"
@@ -51,7 +51,7 @@ def main():
         config = str(config_path)
     environment = dict(os.environ, ROS_DOMAIN_ID="83")
     with (logs / "synthetic-camera.log").open("w") as camera_log, (logs / "slam-smoke.log").open("w") as slam_log:
-        camera = subprocess.Popen([sys.executable, str(root / "deployment/synthetic_camera.py"), "--seconds", "180", "--require-output"], env=environment, stdout=camera_log, stderr=subprocess.STDOUT, start_new_session=True)
+        camera = subprocess.Popen([sys.executable, str(root / "deployment/server/test/synthetic_camera.py"), "--seconds", "180", "--require-output"], env=environment, stdout=camera_log, stderr=subprocess.STDOUT, start_new_session=True)
         slam = None
         started = time.time()
         try:

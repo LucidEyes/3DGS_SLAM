@@ -2,7 +2,7 @@
 
 运行命令（Bash，在服务器项目根目录；本地部署时替换 cd 路径）：
     cd /nvme/cch/3DGS_SLAM
-    python3 deployment/install_bridge.py
+    python3 deployment/shared/install/install_bridge.py
 """
 
 import hashlib
@@ -18,7 +18,7 @@ SHA256 = "a424883ebfeadcacffc603f728d078e9d31fd37737d7e17a06efe0bbfa927028"
 
 
 def main():
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[3]
     target_dir = root / ".deployment"
     target_dir.mkdir(exist_ok=True)
     archive_path = target_dir / NAME

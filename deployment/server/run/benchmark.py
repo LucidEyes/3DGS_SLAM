@@ -6,7 +6,7 @@
 
 运行命令（Bash，将 GPU-实际UUID 替换为已分配的 GPU UUID）：
     cd /nvme/cch/3DGS_SLAM
-    bash deployment/run_benchmark.sh --gpu-uuid GPU-实际UUID
+    bash deployment/server/run/run_benchmark.sh --gpu-uuid GPU-实际UUID
 该入口自动激活环境，并执行包含 GPU 计算的完整基准测试。
 """
 
@@ -28,7 +28,7 @@ import traceback
 from gpu_metrics import atomic_json, compute_processes, query_gpus, timestamp
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def summary(values):
@@ -410,8 +410,8 @@ def run_suite(args, output):
                     result = monitored_run(worker_command(args, "depth", directory), directory, environment, args.gpu_uuid, args.timeout)
                     result.update(json.loads((directory / "depth.json").read_text()))
                 else:
-                    script = "check_environment.py" if mode == "environment" else "check_bridge.py"
-                    command = [sys.executable, "-u", str(ROOT / "deployment" / script)]
+                    script = "deployment/server/test/check_environment.py" if mode == "environment" else "deployment/shared/test/check_bridge.py"
+                    command = [sys.executable, "-u", str(ROOT / script)]
                     if mode == "bridge":
                         command.extend(["--output-dir", str(directory / "bridge")])
                     result = monitored_run(command, directory, environment, args.gpu_uuid, 120)

@@ -2,10 +2,10 @@
 
 运行命令（Bash）：
     cd /nvme/cch/3DGS_SLAM
-    source deployment/activate.sh
-    python deployment/synthetic_camera.py --seconds 90
+    source deployment/server/env/activate.sh
+    python deployment/server/test/synthetic_camera.py --seconds 90
 若另一个终端已运行同一 ROS_DOMAIN_ID 的 SLAM，可要求收到点云和轨迹：
-    python deployment/synthetic_camera.py --seconds 90 --require-output
+    python deployment/server/test/synthetic_camera.py --seconds 90 --require-output
 """
 
 import argparse

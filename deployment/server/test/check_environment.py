@@ -2,10 +2,10 @@
 
 运行命令（Bash，将 GPU-实际UUID 替换为已分配的 GPU UUID）：
     cd /nvme/cch/3DGS_SLAM
-    source deployment/activate.sh
-    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/check_environment.py
+    source deployment/server/env/activate.sh
+    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/server/test/check_environment.py
 同时验证 UniDepth 推理：
-    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/check_environment.py --depth
+    CUDA_VISIBLE_DEVICES=GPU-实际UUID python deployment/server/test/check_environment.py --depth
 """
 
 import argparse
@@ -44,7 +44,7 @@ def main():
     if args.depth:
         from unidepth.models import UniDepthV2
         from unidepth.utils.camera import Pinhole
-        model_dir = Path(__file__).resolve().parents[1] / ".deployment/models/unidepth-v2-vitl14"
+        model_dir = Path(__file__).resolve().parents[3] / ".deployment/models/unidepth-v2-vitl14"
         model = UniDepthV2.from_pretrained(str(model_dir), strict=True).eval().to("cuda")
         rgb = torch.randint(0, 255, (3, 120, 160), dtype=torch.uint8)
         intrinsic = torch.tensor([[140., 0., 80.], [0., 140., 60.], [0., 0., 1.]])

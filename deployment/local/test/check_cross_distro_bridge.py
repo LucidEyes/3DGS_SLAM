@@ -1,14 +1,14 @@
 """Local Jazzy/Humble Zenoh test in isolated DDS domains 85/86.
 
-Run: python3 deployment/check_cross_distro_bridge.py
+Run: python3 deployment/local/test/check_cross_distro_bridge.py
 Requires native Jazzy with CycloneDDS and the project Humble Conda environment.
 """
 import os, json, subprocess, time, socket
 from pathlib import Path
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[3]
 work = root / '.deployment/cross-distro-bridge-test'
 work.mkdir(parents=True, exist_ok=True)
-env = dict(os.environ, RMW_IMPLEMENTATION='rmw_cyclonedds_cpp', ROS_LOCALHOST_ONLY='0', CYCLONEDDS_URI=f'file://{root}/deployment/cyclonedds.xml', RUST_LOG='info', TOKIO_WORKER_THREADS='2', ROS_LOG_DIR=str(work / 'ros-logs'))
+env = dict(os.environ, RMW_IMPLEMENTATION='rmw_cyclonedds_cpp', ROS_LOCALHOST_ONLY='0', CYCLONEDDS_URI=f'file://{root}/deployment/shared/config/cyclonedds.xml', RUST_LOG='info', TOKIO_WORKER_THREADS='2', ROS_LOG_DIR=str(work / 'ros-logs'))
 for key in ['ROS_DISCOVERY_SERVER', 'ROS_AUTOMATIC_DISCOVERY_RANGE', 'ROS_STATIC_PEERS', 'PYTHONPATH', 'AMENT_PREFIX_PATH', 'CMAKE_PREFIX_PATH', 'LD_LIBRARY_PATH', 'COLCON_PREFIX_PATH']:
     env.pop(key, None)
 procs = []
@@ -31,8 +31,8 @@ try:
                     time.sleep(0.1)
     time.sleep(1)
     jobs = []
-    for domain, remote, setup, python in [(85, 86, '/opt/ros/jazzy/setup.bash', '/usr/bin/python3'), (86, 85, str(root / 'deployment/activate.sh'), 'python')]:
-        cmd = ['/bin/bash', '-c', 'source "$1" && exec "$2" "$3" --worker "$4" "$5"', 'cross-distro-probe', setup, python, str(root / 'deployment/check_bridge.py'), str(domain), str(remote)]
+    for domain, remote, setup, python in [(85, 86, '/opt/ros/jazzy/setup.bash', '/usr/bin/python3'), (86, 85, str(root / 'deployment/server/env/activate.sh'), 'python')]:
+        cmd = ['/bin/bash', '-c', 'source "$1" && exec "$2" "$3" --worker "$4" "$5"', 'cross-distro-probe', setup, python, str(root / 'deployment/shared/test/check_bridge.py'), str(domain), str(remote)]
         p = subprocess.Popen(cmd, env=dict(env, ROS_DOMAIN_ID=str(domain), ROS_DISTRO='jazzy' if domain == 85 else 'humble'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         procs.append(p)
         jobs.append((domain, p))

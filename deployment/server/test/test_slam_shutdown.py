@@ -2,7 +2,7 @@
 
 运行命令（Bash，仅 CPU 阻塞测试，无需激活 ROS 环境）：
     cd /nvme/cch/3DGS_SLAM
-    CUDA_VISIBLE_DEVICES='' .envs/gs-humble/bin/python deployment/test_slam_shutdown.py
+    CUDA_VISIBLE_DEVICES='' .envs/gs-humble/bin/python deployment/server/test/test_slam_shutdown.py
 """
 
 import ast
@@ -14,7 +14,7 @@ import sys
 import time
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "MonoGS"))
 from utils.process_shutdown import BACKEND_STOPPED, finish_backend, shutdown_backend
 

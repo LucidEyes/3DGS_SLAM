@@ -2,7 +2,7 @@
 
 运行命令（Bash，仅 CPU 测试）：
     cd /nvme/cch/3DGS_SLAM
-    python3 deployment/test_gpu_watch.py
+    python3 deployment/server/test/test_gpu_watch.py
 """
 
 import math
@@ -10,8 +10,11 @@ import fcntl
 import json
 from pathlib import Path
 import tempfile
+import sys
 import unittest
 from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "run"))
 
 import gpu_metrics
 import watch_blackwell

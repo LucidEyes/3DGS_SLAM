@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -eo pipefail
 
-project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 action="${1:-help}"
 if [[ $# -gt 0 ]]; then
   shift
 fi
 case "$action" in
   sim|check|rviz)
-    source "$project_root/deployment/activate_jazzy.sh"
+    source "$project_root/deployment/local/env/activate.sh"
     launch=(ros2 launch turtlebot4_gz_bringup turtlebot4_gz.launch.py)
     case "$action" in
       sim)
@@ -19,13 +19,13 @@ case "$action" in
         exec "${launch[@]}" --show-args
         ;;
       rviz)
-        exec rviz2 -d "$project_root/deployment/turtlebot4/monogs.rviz" "$@"
+        exec rviz2 -d "$project_root/deployment/local/config/monogs.rviz" "$@"
         ;;
     esac
     ;;
   help|-h|--help)
     echo "Native Jazzy / Gazebo Harmonic TurtleBot4 simulator"
-    echo "Usage: bash deployment/start_turtlebot4.sh {check|sim [launch arguments]|rviz [RViz arguments]}"
+    echo "Usage: bash deployment/local/run/turtlebot4.sh {check|sim [launch arguments]|rviz [RViz arguments]}"
     ;;
   *)
     echo "Unknown command: $action. Use --help for usage." >&2
