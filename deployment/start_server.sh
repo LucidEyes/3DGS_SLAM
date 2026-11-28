@@ -5,7 +5,8 @@ GS_SCRIPT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$GS_SCRIPT_ROOT/deployment/activate.sh"
 case "${1:-}" in
   bridge)
-    exec zenoh-bridge-ros2dds -c "$GS_PROJECT_ROOT/deployment/zenoh-server.json5"
+    # Zenoh uses ROS_DISTRO to select the local ROS graph's GID wire format.
+    exec env ROS_DISTRO=humble zenoh-bridge-ros2dds -c "$GS_PROJECT_ROOT/deployment/zenoh-server.json5"
     ;;
   slam)
     if [[ -z "${CUDA_VISIBLE_DEVICES:-}" ]]; then

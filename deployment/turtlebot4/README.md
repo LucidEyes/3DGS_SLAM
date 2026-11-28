@@ -1,0 +1,20 @@
+# 本地 TurtleBot4 原生仿真
+
+本机使用 Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic + TurtleBot4 Simulator，服务器继续使用 RoboStack Humble。安装、双端 Zenoh 配置、仿真相机接入与排错步骤统一见 [双端在线 SLAM 部署操作手册](../../docs/双端在线SLAM部署操作手册.md)。
+
+在未激活 Conda 的本地图形终端执行：
+
+```bash
+cd "$HOME/3DGS_SLAM"
+source deployment/activate_jazzy.sh
+bash deployment/start_turtlebot4.sh check
+bash deployment/start_turtlebot4.sh sim rviz:=true
+```
+
+默认加载上游 `warehouse` 场景，首次启动需要下载 Fuel 模型。`start_turtlebot4.sh` 现在直接调用原生 Jazzy 启动文件，不再提供容器构建或运行功能。需要单独显示 MonoGS 点云与轨迹时执行：
+
+```bash
+bash deployment/start_turtlebot4.sh rviz
+```
+
+`monogs.rviz` 使用 `map` 坐标系，订阅 `/monoGS/cloud` 和 `/monoGS/trajectory`；在 Image 显示项中选择实际仿真图像话题。

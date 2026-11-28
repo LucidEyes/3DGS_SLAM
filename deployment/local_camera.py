@@ -5,10 +5,10 @@
 
 运行命令（本地电脑 Bash，项目路径按实际位置调整）：
     cd "$HOME/3DGS_SLAM"
-    source deployment/activate.sh
-    python deployment/local_camera.py --device 0 --width 640 --height 480 --fps 5
+    source deployment/activate_jazzy.sh
+    python3 deployment/local_camera.py --device 0 --width 640 --height 480 --fps 5
 使用标定文件时，将 /实际路径/camera.json 替换为真实文件：
-    python deployment/local_camera.py --device 0 --calibration /实际路径/camera.json
+    python3 deployment/local_camera.py --device 0 --calibration /实际路径/camera.json
 """
 
 import argparse
