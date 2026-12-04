@@ -15,6 +15,8 @@ source /opt/ros/jazzy/setup.bash || return
 export GS_PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 export ROS_DISTRO=jazzy
 export ROS_DOMAIN_ID=42
+# Keep Gazebo discovery separate from other simulations using its default partition.
+export GZ_PARTITION="${GZ_PARTITION:-3dgs-slam-${HOSTNAME}-${UID}}"
 export ROS_LOCALHOST_ONLY=0
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export CYCLONEDDS_URI="file://$GS_PROJECT_ROOT/deployment/shared/config/cyclonedds.xml"

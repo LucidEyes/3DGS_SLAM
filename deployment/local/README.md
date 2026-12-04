@@ -11,7 +11,7 @@ bash deployment/local/run/turtlebot4.sh check
 bash deployment/local/run/turtlebot4.sh sim rviz:=true
 ```
 
-默认加载上游 `warehouse` 场景，首次启动需要下载 Fuel 模型。`deployment/local/run/turtlebot4.sh` 现在直接调用原生 Jazzy 启动文件，不再提供容器构建或运行功能。需要单独显示 MonoGS 点云与轨迹时执行：
+默认加载上游 `warehouse` 场景，首次启动需要下载 Fuel 模型。项目启动文件复用 Jazzy 的 Gazebo 和 TurtleBot4 节点，等场景发布时钟后再桥接到 ROS `/clock`。单独运行仿真时，`rviz:=true` 使用 `odom` 显示机器人，并打开 OAK-D RGB 图像。需要单独显示 MonoGS 点云与轨迹时，执行下面的命令。
 
 ```bash
 bash deployment/local/run/turtlebot4.sh rviz

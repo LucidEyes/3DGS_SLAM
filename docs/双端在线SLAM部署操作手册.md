@@ -186,24 +186,30 @@ bash deployment/local/run/turtlebot4.sh check
 bash deployment/local/run/turtlebot4.sh sim rviz:=true
 ```
 
-脚本直接调用以下原生启动命令，并默认使用 `warehouse`：
-
-```bash
-ros2 launch turtlebot4_gz_bringup turtlebot4_gz.launch.py \
-  world:=warehouse rviz:=true
-```
+项目启动文件复用原生 Gazebo 和 TurtleBot4 节点。默认加载 `warehouse`，等到 `/world/warehouse/clock` 有消息后，再由 `clock_bridge` 转发到 ROS `/clock`。单独运行仿真时，RViz 使用 `odom` 作为固定坐标系，从 `/robot_description` 加载模型，并订阅 `/oakd/rgb/preview/image_raw`。启用导航、定位或 SLAM 时，沿用上游的 RViz 导航预设。
 
 `check` 列出实际安装版本的启动参数。首次加载 warehouse 会从 Gazebo Fuel 下载仓库、货架等模型，期间 GUI 可能等待资源；后续使用用户目录下的 Fuel 缓存。只保留一套仿真实例。脚本不再提供 Docker `build` 或容器启动功能。
 
-另开已 source `deployment/local/env/activate.sh` 的终端检查：
+本地激活脚本为 Gazebo Transport 设置项目专用分区，避免其他仿真实例的 `/clock` 干扰 TurtleBot4 时钟桥接。手动设置的 `GZ_PARTITION` 优先。用 `gz topic` 检查仿真时，也要在同一分区下运行命令。
+
+另开终端，先 source `deployment/local/env/activate.sh`，再运行下面的检查命令。
 
 ```bash
-ros2 topic echo /clock --once
+ros2 topic echo /clock rosgraph_msgs/msg/Clock --once --timeout 5
 ros2 param get /controller_manager use_sim_time
 ros2 topic list -t --no-daemon
 ```
 
-仿真运行时应收到递增的时钟，控制器 `use_sim_time` 应为 `True`。本次原生安装验证过 warehouse、机器人生成、GUI 场景初始化及相机消息；RTF 相比原先强制软件渲染的方案有提升，未记录固定性能保证。仿真相机接入 MonoGS 见第 6.1 节。
+重复运行第一条命令，确认时间戳递增，并检查控制器的 `use_sim_time` 是否为 `True`。如果警告持续出现，先检查 Gazebo 是否已开始播放，再用下面两条命令查看世界时钟和 ROS 桥接器的状态。
+
+```bash
+timeout 5s gz topic -e -t /world/warehouse/clock -n 1
+ros2 topic info /clock -v --no-daemon
+```
+
+世界时钟有数据但 ROS 时钟不更新时，检查启动日志中的 `clock_bridge`。项目启动文件订阅所选世界的时钟，Gazebo 全局 `/clock` 有其他发布者时仍使用该世界的时钟。
+
+本次原生安装验证过 warehouse、机器人生成、GUI 场景初始化及相机消息；RTF 相比原先强制软件渲染的方案有提升，未记录固定性能保证。仿真相机接入 MonoGS 见第 6.1 节。
 
 ## 5. 建立双端 ROS 通信
 
@@ -468,7 +474,7 @@ SLAM 处理 6 帧后应自动保存并退出；终端一应收到非空点云和
 | 完全看不到对端话题或 demo 不通 | 检查节点与桥接器都是域 `42`，本地 `ROS_DISTRO=jazzy`、服务器 `humble`；重启使用旧环境的进程，检查 `17447` 隧道与服务器 `7447` 监听 |
 | 话题可见但没有数据 | 检查 QoS、两端桥接日志、图像频率及 SSH 隧道；仅有话题名称不算验收通过 |
 | `ros_discovery_info` 无效或 GID 长度错误 | 两侧桥接器分别设置正确的 `ROS_DISTRO`，并清理旧 ROS daemon |
-| `No clock received, using time argument instead!` | 在同一 Jazzy 环境检查 `/clock` 和 `/controller_manager` 的 `use_sim_time`；上游已包含时钟桥接，不盲目重复添加桥接或改成 `false` |
+| `No clock received, using time argument instead!` | 按第 4.4 节检查 Gazebo 世界时钟、ROS `/clock` 和 `clock_bridge`，保持控制器 `use_sim_time=true` |
 | Gazebo RTF 很低 | 先检查渲染日志是否为 `llvmpipe`；原生仿真不要强制 `LIBGL_ALWAYS_SOFTWARE=1`，确认使用 GPU，关闭重复实例；再考虑降低相机帧率、分辨率或雷达采样数 |
 | 等待 CameraInfo 超时 | 校正话题名；无内参时明确设置 `'None'` |
 | 图像尺寸不匹配 | RGB、CameraInfo 及对齐深度图必须对应同一分辨率 |

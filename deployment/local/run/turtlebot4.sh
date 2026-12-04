@@ -9,7 +9,7 @@ fi
 case "$action" in
   sim|check|rviz)
     source "$project_root/deployment/local/env/activate.sh"
-    launch=(ros2 launch turtlebot4_gz_bringup turtlebot4_gz.launch.py)
+    launch=(ros2 launch "$project_root/deployment/local/launch/turtlebot4_sim.launch.py")
     case "$action" in
       sim)
         unset LIBGL_ALWAYS_SOFTWARE
