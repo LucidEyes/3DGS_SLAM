@@ -49,7 +49,16 @@ def main():
         "unidepth/layers/__init__.py": [("from .nystrom_attention import NystromBlock\n", ""), ('    "NystromBlock",\n', "")],
         "unidepth/utils/__init__.py": [("from .evaluation_depth import (DICT_METRICS, DICT_METRICS_3D, eval_3d,\n                               eval_depth)\n", "")],
     }
-    for relative, changes in replacements.items():
+    # The unset resolution level uses the model's full pixel range on every frame.
+    # Drop the per-inference message while retaining those bounds.
+    logging_replacements = {
+        "unidepth/models/unidepthv2/unidepthv2.py": [(
+            "        else:\n"
+            '            print("self.resolution_level not set, using default bounds")\n',
+            "",
+        )],
+    }
+    for relative, changes in {**replacements, **logging_replacements}.items():
         path = target / relative
         content = path.read_text()
         for before, after in changes:
@@ -62,6 +71,7 @@ def main():
         "commit": COMMIT,
         "archive_sha256": digest,
         "inference_only_import_patches": list(replacements),
+        "inference_logging_patches": list(logging_replacements),
     }, indent=2) + "\n")
     print(f"Installed UniDepth V2 runtime {COMMIT} to {target}")
 

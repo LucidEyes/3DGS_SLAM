@@ -98,7 +98,9 @@ HF_ENDPOINT=https://hf-mirror.com bash deployment/server/install/install.sh
 
 项目内的 UniDepth 子模块来自 2024 年，与模型仓库当前公开的 V2 权重架构不匹配。本部署通过 `PYTHONPATH` 使用隔离下载的官方 V2 发布版源码（提交 `cd8b90de1f5ffac697a6d18f9cc21503c8278325`），保留原子模块不变，并严格加载匹配权重。安装脚本和源码清单记录在 `deployment/server/install/install_unidepth_runtime.py` 及运行目录的 `source-manifest.json`。
 
-隔离运行时只关闭了 V1 模型、旧 Nyström 层和三维评估模块的自动导入，避免为 V2 推理安装无关扩展；V2 网络和参数不做替换。DINO attention 使用 PyTorch 自带实现。日志中的 `xFormers not available`、未安装训练用 `extract_patches` 提示不代表推理失败，以 `--depth` 的真实推理检查为准。
+隔离运行时关闭了 V1 模型、旧 Nyström 层和三维评估模块的自动导入，避免为 V2 推理安装无关扩展。DINO attention 使用 PyTorch 自带实现。日志中的 `xFormers not available` 和缺少训练用 `extract_patches` 扩展的提示可以结合 `--depth` 推理检查判断。
+
+未设置 `resolution_level` 时，UniDepth 按模型配置的默认像素范围缩放输入。部署补丁移除了该路径上每帧打印的 `self.resolution_level not set, using default bounds` 提示。已有部署可在项目根目录运行 `python3 deployment/server/install/install_unidepth_runtime.py` 更新运行时源码。
 
 不要额外执行 `pip install -e UniDepth`：旧源码及其完整依赖约束不用于本部署。实际推理依赖由 `deployment/server/install/requirements-runtime.txt` 提供。
 
