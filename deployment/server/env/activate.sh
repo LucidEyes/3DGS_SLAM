@@ -5,17 +5,30 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
 fi
 export GS_PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 export GS_ENV_PREFIX="${GS_ENV_PREFIX:-$GS_PROJECT_ROOT/.envs/gs-humble}"
-if ! declare -F conda >/dev/null; then
+
+# RoboStack adds its Python packages and libraries to the shell environment.
+# Keep them out of Conda's base process, including when the shell is already active.
+_gs_clean_conda() (
+  unset PYTHONPATH PYTHONHOME LD_LIBRARY_PATH
+  "$@"
+)
+if ! declare -F __conda_exe >/dev/null; then
   if [[ -n "${CONDA_EXE:-}" ]]; then
-    GS_CONDA_BASE="$("$CONDA_EXE" info --base)"
+    GS_CONDA_BASE="$(_gs_clean_conda "$CONDA_EXE" info --base)" || return
   elif command -v conda >/dev/null; then
-    GS_CONDA_BASE="$(conda info --base)"
+    GS_CONDA_BASE="$(_gs_clean_conda conda info --base)" || return
   else
     GS_CONDA_BASE="${GS_CONDA_BASE:-$HOME/miniconda3}"
   fi
   source "$GS_CONDA_BASE/etc/profile.d/conda.sh" || return
 fi
-conda activate "$GS_ENV_PREFIX" || return
+# Apply activation in the current shell so the RoboStack hooks still run.
+_gs_activation="$(PS1="${PS1:-}" _gs_clean_conda __conda_exe shell.posix activate "$GS_ENV_PREFIX")" || return
+eval "$_gs_activation" || return
+unset _gs_activation
+unset -f _gs_clean_conda
+hash -r
+
 export LD_LIBRARY_PATH="$CONDA_PREFIX/lib:${LD_LIBRARY_PATH:-}"
 export PATH="$GS_PROJECT_ROOT/.deployment/bin:$PATH"
 # The repository's 2024 UniDepth predates the public V2 weights. The pinned
