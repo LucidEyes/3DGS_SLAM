@@ -179,7 +179,7 @@ python3 deployment/shared/install/install_bridge.py
 
 本机不使用 `deployment/local/install/legacy-humble-environment.yml` 创建 Humble 环境；该文件仅保留供旧环境或可选跨版本隔离测试使用。图形窗口必须在本地图形会话运行，服务器的 SSH 终端不能替代本地显示会话。
 
-### 4.4 启动 TurtleBot4 的 warehouse 场景
+### 4.4 启动 TurtleBot4 的 maze 场景
 
 ```bash
 cd "$HOME/3DGS_SLAM"
@@ -188,9 +188,9 @@ bash deployment/local/run/turtlebot4.sh check
 bash deployment/local/run/turtlebot4.sh sim rviz:=true
 ```
 
-项目启动文件复用原生 Gazebo 和 TurtleBot4 节点。默认加载 `warehouse`，等到 `/world/warehouse/clock` 有消息后，再由 `clock_bridge` 转发到 ROS `/clock`。单独运行仿真时，RViz 使用 `odom` 作为固定坐标系，从 `/robot_description` 加载模型，并订阅 `/oakd/rgb/preview/image_raw`。启用导航、定位或 SLAM 时，沿用上游的 RViz 导航预设。
+项目启动文件复用原生 Gazebo 和 TurtleBot4 节点。默认加载 `maze`，等到 `/world/maze/clock` 有消息后，再由 `clock_bridge` 转发到 ROS `/clock`。单独运行仿真时，RViz 使用 `odom` 作为固定坐标系，从 `/robot_description` 加载模型，并订阅 `/oakd/rgb/preview/image_raw`。启用导航、定位或 SLAM 时，沿用上游的 RViz 导航预设。设置 `localization:=true` 时，默认使用所选场景的同名地图（`maze.yaml` 对应 `maze`），也可用 `map:=/实际路径/map.yaml` 指定地图。
 
-`check` 列出实际安装版本的启动参数。首次加载 warehouse 会从 Gazebo Fuel 下载仓库、货架等模型，期间 GUI 可能等待资源；后续使用用户目录下的 Fuel 缓存。只保留一套仿真实例。脚本不再提供 Docker `build` 或容器启动功能。
+`check` 列出启动参数，其中 `world` 的默认值为 `maze`。`maze` 由 TurtleBot4 Simulator 自带。启动时可用 `world:=<场景名>` 选择其他已安装的场景。只保留一套仿真实例。脚本不再提供 Docker `build` 或容器启动功能。
 
 本地激活脚本为 Gazebo Transport 设置项目专用分区，避免其他仿真实例的 `/clock` 干扰 TurtleBot4 时钟桥接。手动设置的 `GZ_PARTITION` 优先。用 `gz topic` 检查仿真时，也要在同一分区下运行命令。
 
@@ -205,13 +205,13 @@ ros2 topic list -t --no-daemon
 重复运行第一条命令，确认时间戳递增，并检查控制器的 `use_sim_time` 是否为 `True`。如果警告持续出现，先检查 Gazebo 是否已开始播放，再用下面两条命令查看世界时钟和 ROS 桥接器的状态。
 
 ```bash
-timeout 5s gz topic -e -t /world/warehouse/clock -n 1
+timeout 5s gz topic -e -t /world/maze/clock -n 1
 ros2 topic info /clock -v --no-daemon
 ```
 
 世界时钟有数据但 ROS 时钟不更新时，检查启动日志中的 `clock_bridge`。项目启动文件订阅所选世界的时钟，Gazebo 全局 `/clock` 有其他发布者时仍使用该世界的时钟。
 
-本次原生安装验证过 warehouse、机器人生成、GUI 场景初始化及相机消息；RTF 相比原先强制软件渲染的方案有提升，未记录固定性能保证。仿真相机接入 MonoGS 见第 6.1 节。
+历史仿真验收结果见 [服务器部署验收记录](服务器部署验收记录.md)。仿真相机接入 MonoGS 见第 6.1 节。
 
 ## 5. 建立双端 ROS 通信
 

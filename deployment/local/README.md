@@ -11,7 +11,7 @@ bash deployment/local/run/turtlebot4.sh check
 bash deployment/local/run/turtlebot4.sh sim rviz:=true
 ```
 
-默认加载上游 `warehouse` 场景，首次启动需要下载 Fuel 模型。项目启动文件复用 Jazzy 的 Gazebo 和 TurtleBot4 节点，等场景发布时钟后再桥接到 ROS `/clock`。单独运行仿真时，`rviz:=true` 使用 `odom` 显示机器人，并打开 OAK-D RGB 图像。需要单独显示 MonoGS 点云与轨迹时，执行下面的命令。
+默认加载 TurtleBot4 Simulator 自带的 `maze` 场景。`check` 会显示 `world` 的默认值，启动时可用 `world:=<场景名>` 选择其他已安装的场景。项目启动文件复用 Jazzy 的 Gazebo 和 TurtleBot4 节点，并将所选场景的时钟桥接到 ROS `/clock`。单独运行仿真时，`rviz:=true` 使用 `odom` 显示机器人，并打开 OAK-D RGB 图像。需要单独显示 MonoGS 点云与轨迹时，执行下面的命令。
 
 ```bash
 bash deployment/local/run/turtlebot4.sh rviz

@@ -32,7 +32,7 @@ deployment/
 |---|---|
 | 本机激活 Jazzy | `source deployment/local/env/activate.sh` |
 | 安装两端 Zenoh | `python3 deployment/shared/install/install_bridge.py` |
-| 本机启动仿真 | `bash deployment/local/run/turtlebot4.sh sim rviz:=true` |
+| 本机启动仿真（默认 `maze`） | `bash deployment/local/run/turtlebot4.sh sim rviz:=true` |
 | 本机 MonoGS RViz | `bash deployment/local/run/turtlebot4.sh rviz` |
 | 本机发布 USB 相机 | `python3 deployment/local/run/camera.py --device 0` |
 | 本机桥接器 | `.deployment/bin/zenoh-bridge-ros2dds -c deployment/local/config/zenoh.json5` |

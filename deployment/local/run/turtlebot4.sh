@@ -13,7 +13,7 @@ case "$action" in
     case "$action" in
       sim)
         unset LIBGL_ALWAYS_SOFTWARE
-        exec "${launch[@]}" world:=warehouse "$@"
+        exec "${launch[@]}" "$@"
         ;;
       check)
         exec "${launch[@]}" --show-args

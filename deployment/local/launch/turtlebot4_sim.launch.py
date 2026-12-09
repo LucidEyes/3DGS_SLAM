@@ -72,7 +72,14 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "rviz", default_value="false", choices=["true", "false"], description="Start RViz.",
         ),
-        DeclareLaunchArgument("world", default_value="warehouse", description="Gazebo world."),
+        DeclareLaunchArgument("world", default_value="maze", description="Gazebo world."),
+        DeclareLaunchArgument(
+            "map",
+            default_value=PathJoinSubstitution([
+                FindPackageShare("turtlebot4_navigation"), "maps", [world, ".yaml"],
+            ]),
+            description="Path to the occupancy map YAML used for localization.",
+        ),
         DeclareLaunchArgument("model", default_value="standard", choices=["standard", "lite"]),
         SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH", [
             PathJoinSubstitution([bringup, "worlds"]),
