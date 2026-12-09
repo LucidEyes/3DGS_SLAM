@@ -403,6 +403,21 @@ bash deployment/server/run/start.sh slam configs/live/ROS_rgbd_headless.yaml
 | 可选输入 | `/camera/aligned_depth_to_color/image_raw` | `sensor_msgs/Image` |
 | 输出 | `/monoGS/cloud` | `sensor_msgs/PointCloud2` |
 | 输出 | `/monoGS/trajectory` | `nav_msgs/Path` |
+| 定位 TF | `/tf` | `tf2_msgs/TFMessage` |
+
+### 7.1 TurtleBot4 的 `map → odom`
+
+默认 OAK-D 配置 `ROS_headless.yaml` 已启用 `ROS_tf.publish_map_odom` 和 `ROS_tf.use_sim_time`。服务器需要收到仿真 `/clock`、底盘的 `odom → base_link` 以及机器人到 RGB 光学坐标系的 TF。MonoGS 用每幅 RGB 图像的时间戳查询 `odom → RGB 光学坐标系`，结合跟踪结果计算 `map → odom`。有匹配位姿时按 `publish_rate_hz` 广播，位姿超过 `max_pose_age_sec` 后暂停广播，收到新匹配位姿后恢复。
+
+在已激活对应 ROS 环境的服务器和本地终端分别检查：
+
+```bash
+ros2 run tf2_ros tf2_echo map odom --ros-args -p use_sim_time:=true
+```
+
+若没有输出，先在服务器检查 `/clock`，再用 `ros2 run tf2_ros tf2_echo odom oakd_rgb_camera_optical_frame` 检查相机 TF 链。地图初始化完成且查到匹配的 TF 后，MonoGS 才会开始广播。若先前临时发布了静态 `map → odom`，或 AMCL、SLAM Toolbox 正在发布该边，选定此边的唯一发布节点。
+
+真实相机运行时设 `ROS_tf.use_sim_time: False`。相机独立使用或由其他定位节点提供 `map → odom` 时设 `ROS_tf.publish_map_odom: False`。`ROS_rgbd_headless.yaml` 默认按独立真实相机配置，接入仿真机器人时可启用这两项。
 
 ## 8. 本地 RViz 显示及结果保存
 

@@ -274,6 +274,7 @@ def run_slam(args, mode, directory, environment):
     config["Dataset"].update(max_frames=args.frames, startup_timeout=120, frame_timeout=60,
                               depth_model=str(ROOT / ".deployment/models/unidepth-v2-vitl14"))
     config["Results"].update(save_dir=str(directory / "results"))
+    config["ROS_tf"].update(use_sim_time=False, publish_map_odom=False)
     if mode == "rgbd":
         config["ROS_topics"].update(depth_topic="/camera/aligned_depth_to_color/image_raw", depth_scale=.001)
     else:
